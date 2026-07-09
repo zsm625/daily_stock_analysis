@@ -184,6 +184,12 @@ class AlertService:
             return aggregate_dry_run_results(rule_id, row.target_scope, results)
         except Exception as exc:
             sanitized_message = self._sanitize_text(str(exc) or "Alert evaluation failed")
+            logger.warning(
+                "[AlertService] dry-run evaluation failed for rule %s: %s",
+                rule_id,
+                sanitized_message,
+                exc_info=exc,
+            )
             return {
                 "rule_id": rule_id,
                 "target_scope": row.target_scope,
@@ -255,6 +261,12 @@ class AlertService:
                     }
                 except Exception as exc:
                     sanitized_message = self._sanitize_text(str(exc) or "Alert evaluation failed")
+                    logger.warning(
+                        "[AlertService] dry-run target evaluation failed for rule %s: %s",
+                        self._runtime_rule_id(payload.rule),
+                        sanitized_message,
+                        exc_info=exc,
+                    )
                     result = {
                         "rule_id": self._runtime_rule_id(payload.rule),
                         "status": "evaluation_error",
@@ -670,6 +682,13 @@ class AlertService:
         data_timestamp: Optional[datetime] = None,
     ) -> Dict[str, Any]:
         sanitized_message = self._sanitize_text(str(exc) or "Alert evaluation failed")
+        logger.warning(
+            "[AlertService] rule %s evaluation failed (data_source=%s): %s",
+            self._runtime_rule_id(rule),
+            data_source if data_source is not None else self._data_source_for_rule(rule),
+            sanitized_message,
+            exc_info=exc if isinstance(exc, BaseException) else None,
+        )
         return {
             "rule_id": self._runtime_rule_id(rule),
             "status": "evaluation_error",
