@@ -90,7 +90,8 @@ class DingtalkPlatform(BotPlatform):
         ).digest()
         expected_sign = base64.b64encode(hmac_code).decode('utf-8')
         
-        if sign != expected_sign:
+        # 使用常量时间比较，避免签名比对产生时序侧信道
+        if not hmac.compare_digest(sign, expected_sign):
             logger.warning(f"[DingTalk] 签名验证失败")
             return False
         
